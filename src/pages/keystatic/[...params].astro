@@ -1,0 +1,11 @@
+---
+import { KeystaticAdmin } from '../../components/react/KeystaticAdmin';
+
+export const getStaticPaths = () => [
+  { params: { params: undefined } },
+  { params: { params: 'setup' } },
+  { params: { params: 'keystatic' } },
+];
+---
+
+<KeystaticAdmin client:only="react" />
