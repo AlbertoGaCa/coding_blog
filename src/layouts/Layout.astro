@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import { ThemeToggle } from '@/components/react/ThemeToggle';
+
+interface Props {
+	title: string;
+	description?: string;
+}
+
+const { title, description = 'A personal blog about programming and LeetCode.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content={description} />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<script is:inline>
+			const getThemePreference = () => {
+				if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+					return localStorage.getItem('theme');
+				}
+				return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			};
+			const isDark = getThemePreference() === 'dark';
+			document.documentElement.classList[isDark ? 'add' : 'remove']('dark');
+		 
+			if (typeof localStorage !== 'undefined') {
+				const observer = new MutationObserver(() => {
+					const isDark = document.documentElement.classList.contains('dark');
+					localStorage.setItem('theme', isDark ? 'dark' : 'light');
+				});
+				observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+			}
+		</script>
+	</head>
+	<body class="min-h-screen bg-background text-foreground font-sans antialiased">
+		<div class="relative flex min-h-screen flex-col">
+            <header class="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                <div class="container flex h-14 max-w-screen-2xl items-center mx-auto px-4">
+                    <a href="/" class="mr-6 flex items-center space-x-2">
+                        <span class="hidden font-bold sm:inline-block">LeetCode Blog</span>
+                    </a>
+                    <nav class="flex items-center gap-6 text-sm font-medium">
+                        <a href="/blog" class="transition-colors hover:text-foreground/80 text-foreground/60">Blog</a>
+                        <a href="/about" class="transition-colors hover:text-foreground/80 text-foreground/60">About</a>
+                        <ThemeToggle client:load />
+                    </nav>
+                </div>
+            </header>
+			<main class="flex-1 container mx-auto px-4 py-6 max-w-screen-2xl">
+				<slot />
+			</main>
+            <footer class="border-t py-6 md:px-8 md:py-0">
+                <div class="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row mx-auto px-4">
+                    <p class="text-balance text-center text-sm leading-loose text-muted-foreground md:text-left">
+                        Built with Astro, React & Tailwind.
+                    </p>
+                </div>
+            </footer>
+		</div>
+	</body>
+</html>

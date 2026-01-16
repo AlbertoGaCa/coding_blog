@@ -1,0 +1,52 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog');
+	return posts.map((post) => ({
+		params: { slug: post.slug },
+		props: { post },
+	}));
+}
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { Content } = await post.render();
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+	<article class="container max-w-3xl py-6 lg:py-12 mx-auto">
+        <div class="flex flex-col items-center text-center space-y-4 mb-8">
+            <h1 class="text-4xl font-bold tracking-tight lg:text-5xl">{post.data.title}</h1>
+            <div class="flex gap-4 text-muted-foreground">
+                <time datetime={post.data.publishDate.toISOString()}>
+                    {post.data.publishDate.toLocaleDateString('en-US', {
+                        dateStyle: 'long',
+                    })}
+                </time>
+                <span>•</span>
+                <div class="flex gap-2">
+                    {post.data.tags.map(tag => (
+                        <span class="font-medium text-primary">#{tag}</span>
+                    ))}
+                </div>
+            </div>
+        </div>
+
+        {post.data.heroImage && (
+            <img
+                src={post.data.heroImage}
+                alt={post.data.title}
+                class="my-8 rounded-md border bg-muted transition-colors"
+            />
+        )}
+
+		<div class="prose max-w-none dark:prose-invert prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-a:text-primary prose-code:text-foreground prose-li:text-foreground prose-ol:text-foreground prose-ul:text-foreground prose-blockquote:text-muted-foreground">
+			<Content />
+		</div>
+	</article>
+</Layout>
